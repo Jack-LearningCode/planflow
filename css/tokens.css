@@ -1,0 +1,78 @@
+/* PlanFlow design tokens. Light is the base; dark overrides the colour tokens only. */
+:root {
+  /* colour */
+  --canvas: #FAFAF9;
+  --surface: #FFFFFF;
+  --surface-2: #F4F4F2;
+  --line: #E5E5E2;
+  --line-strong: #CFCFCB;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5F6775;
+  --accent: #0F766E;
+  --accent-hover: #0B5F59;
+  --accent-soft: #E6F4F2;
+  --on-accent: #FFFFFF;
+  --highlight: #F59E0B;          /* snapping guides and selection only */
+  --highlight-soft: #FEF3C7;
+  --highlight-ink: #92400E;      /* amber used as text */
+  --danger: #B42318;
+  --danger-soft: #FEECEB;
+  --success: #146C43;
+  --success-soft: #E5F5EC;
+  --grid: #ECECE9;
+  --grid-major: #DDDDD9;
+  --wall: #1F2937;
+
+  /* type */
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-32: 2rem;
+  --fs-48: 3rem;
+
+  /* spacing, 8px grid with a 4px half step */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 32px;
+  --s-6: 48px;
+  --s-7: 64px;
+  --s-8: 96px;
+
+  /* shape */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-1: 0 1px 2px rgba(17,24,39,.06), 0 1px 3px rgba(17,24,39,.04);
+  --shadow-2: 0 10px 30px rgba(17,24,39,.10), 0 2px 6px rgba(17,24,39,.06);
+  --hit: 36px;                   /* 44px on touch, see app.css */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0E1116; --surface: #161A21; --surface-2: #1E232C; --line: #2A303B; --line-strong: #3A4250;
+    --ink: #F3F4F6; --ink-2: #C3C8D1; --ink-3: #9CA3AF;
+    --accent: #2DD4BF; --accent-hover: #5EEAD4; --accent-soft: #12312F; --on-accent: #06201D;
+    --highlight: #F59E0B; --highlight-soft: #3A2B0B; --highlight-ink: #FCD34D;
+    --danger: #FCA5A5; --danger-soft: #3B1716; --success: #86EFAC; --success-soft: #0F2E1E;
+    --grid: #191E26; --grid-major: #232A34; --wall: #E5E7EB;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.4); --shadow-2: 0 14px 34px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #0E1116; --surface: #161A21; --surface-2: #1E232C; --line: #2A303B; --line-strong: #3A4250;
+  --ink: #F3F4F6; --ink-2: #C3C8D1; --ink-3: #9CA3AF;
+  --accent: #2DD4BF; --accent-hover: #5EEAD4; --accent-soft: #12312F; --on-accent: #06201D;
+  --highlight: #F59E0B; --highlight-soft: #3A2B0B; --highlight-ink: #FCD34D;
+  --danger: #FCA5A5; --danger-soft: #3B1716; --success: #86EFAC; --success-soft: #0F2E1E;
+  --grid: #191E26; --grid-major: #232A34; --wall: #E5E7EB;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4); --shadow-2: 0 14px 34px rgba(0,0,0,.5);
+  color-scheme: dark;
+}

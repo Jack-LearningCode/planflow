@@ -1,0 +1,5 @@
+.claude/
+*.md
+*.log
+firebase.json
+.firebaserc
