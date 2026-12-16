@@ -55,7 +55,7 @@ const faq = [
   ['How accurate are the plans?', 'They are as accurate as the measurements you enter or capture. Type exact lengths from your laser measure for the best result. Plans carry a disclaimer that they are for illustrative purposes and measurements are approximate.'],
   ['Which area basis do you use?', 'Gross internal area (GIA) by default, with IPMS 3B as an option. The basis is labelled on screen and on exports. You can leave out areas under 1.5m headroom and garages or outbuildings. Check which basis your instruction requires.'],
   ['What happens to our data?', 'Your plans belong to you. You can export or delete them at any time, and we act as your data processor under UK GDPR. LiDAR scans are processed on your device. Hosting region and subprocessors: [to be confirmed before launch].'],
-  ['Is there a limit on plans?', 'Office and Producer include unlimited plans, subject to a fair-use policy that stops reselling of accounts and automated bulk generation. AI imports have a monthly allowance.']
+  ['Is there a limit on plans?', 'Solo, Business and Enterprise all include unlimited plans, subject to a fair-use policy that stops reselling of accounts and automated bulk generation. AI imports have a monthly allowance.']
 ];
 
 PF.route('landing', root => {
@@ -64,7 +64,7 @@ PF.route('landing', root => {
       <div><h1>Portal-ready floor plans in minutes. One flat price. Unlimited plans. No credits.</h1>
         <p class="lead">For UK estate and letting agents, assessors and property photographers. Draw, brand and send a plan to Rightmove, Zoopla or OnTheMarket the same day.</p>
         <div class="row"><button type="button" class="btn primary lg" data-act="go" data-arg="signup">Start your 14-day free trial</button><button type="button" class="btn lg" data-act="go" data-arg="pricing">See pricing</button></div>
-        <p class="muted">No card needed. From £19 a month, excluding VAT.</p></div>
+        <p class="muted">No card needed. Unlimited plans from £49.99 a month, excluding VAT.</p></div>
       <div class="demo-card" id="heroDemo"></div>
     </section>
     <ul class="strip" aria-label="What makes PlanFlow different">${['No credits', 'No plan caps', 'No 24-hour redraw wait', 'Cancel in two clicks'].map(x => `<li>${PF.icon('check')}${x}</li>`).join('')}</ul>
@@ -81,11 +81,10 @@ PF.route('landing', root => {
 });
 
 const TIERS = [
-  { id: 'ppp', name: 'Pay per plan', price: 6, unit: 'per plan', blurb: 'No subscription.', items: ['One branded export per plan, re-export as often as you like', '1 brand', 'PNG, PDF and SVG'], cta: 'Buy a plan' },
-  { id: 'starter', name: 'Starter', price: 19, blurb: 'For occasional listings.', items: ['10 plans a month', '1 brand', '2 users', 'PNG and PDF export'] },
-  { id: 'office', name: 'Office', price: 49, popular: true, blurb: 'For one busy branch.', items: ['Unlimited plans', 'Unlimited users in one office', '1 brand', '30 AI imports a month', 'iPhone and iPad LiDAR capture', 'PNG, PDF and SVG export'] },
-  { id: 'producer', name: 'Producer', price: 99, blurb: 'For assessors and photographers.', items: ['Unlimited plans', '100 AI imports a month', 'Unlimited client brands (white-label)', 'Client portal', 'DXF export', 'Bulk export'] },
-  { id: 'ent', name: 'Enterprise', price: null, blurb: 'Multi-branch groups.', items: ['Several offices', 'Single sign-on (SSO)', 'CRM and portal integrations', 'API access'], cta: 'Talk to us' }
+  { id: 'ppp', name: 'Pay per plan', price: 11.99, unit: 'per plan', blurb: 'No subscription.', items: ['One branded export per plan, re-export as often as you like', '1 brand', 'PNG, PDF and SVG'], cta: 'Buy a plan' },
+  { id: 'solo', name: 'Solo', price: 49.99, blurb: 'For one person drawing their own plans.', items: ['Unlimited plans', '1 user', '1 brand', '30 AI imports a month', 'iPhone and iPad LiDAR capture', 'PNG, PDF and SVG export'] },
+  { id: 'business', name: 'Business', price: 79.99, popular: true, blurb: 'For a branch or small team.', items: ['Unlimited plans', 'Up to 10 users', '1 brand', '100 AI imports a month', 'iPhone and iPad LiDAR capture', 'PNG, PDF and SVG export'] },
+  { id: 'enterprise', name: 'Enterprise', price: 149.99, blurb: 'For groups, assessors and photographers.', items: ['Unlimited plans', 'Unlimited users', '250 AI imports a month', 'Unlimited client brands (white-label)', 'Client portal', 'DXF and bulk export', 'Single sign-on (SSO)'] }
 ];
 PF.TIERS = TIERS;
 let annual = false, volume = 20, rival = 10;
@@ -103,20 +102,18 @@ PF.route('pricing', root => {
     $$('[data-bill]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.bill === 'y') === annual));
     $('#tiers').innerHTML = TIERS.map(t => {
       const sub = t.price && t.id !== 'ppp';
-      const big = t.price == null ? 'Custom' : sub && annual ? PF.money(t.price * 10) : PF.money(t.price);
-      const per = t.price == null ? '' : t.unit || (annual ? 'a year' : 'a month');
-      const note = sub ? (annual ? `Works out at ${PF.money(Math.round(t.price * 1000 / 12) / 100)} a month. ${PF.money(t.price * 12)} inc. VAT` : `${PF.money(Math.round(t.price * 120) / 100)} a month inc. VAT`) : t.price ? '£7.20 inc. VAT' : 'Priced per group';
+      const big = sub && annual ? PF.money(Math.round(t.price * 1000) / 100) : PF.money(t.price);
+      const per = t.unit || (annual ? 'a year' : 'a month');
+      const note = sub ? (annual ? `Works out at ${PF.money(Math.round(t.price * 1000 / 12) / 100)} a month. ${PF.money(Math.round(t.price * 1200) / 100)} inc. VAT` : `${PF.money(Math.round(t.price * 120) / 100)} a month inc. VAT`) : `${PF.money(Math.round(t.price * 120) / 100)} inc. VAT`;
       return `<article class="price-card ${t.popular ? 'popular' : ''}">${t.popular ? '<span class="ribbon">Most popular</span>' : ''}<h2>${t.name}</h2><p class="muted">${t.blurb}</p><p class="price"><span class="num">${big}</span> <small>${per}</small></p><p class="muted small">${note}</p><ul>${t.items.map(i => `<li>${PF.icon('check', 16)}<span>${i}</span></li>`).join('')}</ul><button type="button" class="btn ${t.popular ? 'primary' : ''}" data-act="choose" data-arg="${t.id}">${t.cta || 'Start free trial'}</button></article>`;
     }).join('');
-    const opts = [['Pay per plan', volume * 6]];
-    if (volume <= 10) opts.push(['Starter', 19]);
-    opts.push(['Office', 49]);
+    const opts = [['Pay per plan', Math.round(volume * 1199) / 100], ['Solo', 49.99]];
     const best = opts.slice().sort((a, b) => a[1] - b[1])[0];
     const other = volume * rival;
     $('#calcOut').innerHTML = `<div><span class="muted">Plans a month</span><strong class="num">${volume}</strong></div>
       <div class="accent"><span class="muted">Cheapest with us: ${best[0]}</span><strong class="num">${PF.money(Math.round(best[1] / volume * 100) / 100)} a plan</strong><span class="num">${PF.money(best[1])} a month</span></div>
       <div><span class="muted">Per-plan service at ${PF.money(rival)}</span><strong class="num">${PF.money(rival)} a plan</strong><span class="num">${PF.money(other)} a month</span></div>
-      <p>${other > best[1] ? `You would keep about <strong>${PF.money(other - best[1])}</strong> a month.` : 'At this volume a per-plan service costs about the same or less.'}${volume > 30 ? ' If you work for several agencies, Producer at £99 adds white-label brands and bulk export.' : ''}</p>`;
+      <p>${other > best[1] ? `You would keep about <strong>${PF.money(other - best[1])}</strong> a month.` : 'At this volume a per-plan service costs about the same or less.'} Solo is for one user. Business at £79.99 covers up to 10, and Enterprise at £149.99 adds white-label client brands and bulk export.</p>`;
   };
   $('#main').addEventListener('click', e => { const b = e.target.closest('[data-bill]'); if (b) { annual = b.dataset.bill === 'y'; render(); } });
   $('#vol').addEventListener('input', e => { volume = +e.target.value; render(); });
@@ -124,8 +121,7 @@ PF.route('pricing', root => {
   render();
 });
 PF.actions.choose = id => {
-  if (id === 'ent') { PF.modal({ title: 'Talk to us', body: '<p>In the live product this opens a short enquiry form for multi-branch groups.</p><p class="muted">Prototype: nothing is sent.</p>' }); return; }
-  PF.state.account.tier = id === 'ppp' ? 'starter' : id; PF.save(); PF.go('signup');
+    PF.state.account.tier = id === 'ppp' ? 'solo' : id; PF.save(); PF.go('signup');
 };
 
 /* ---------- sign-up and onboarding ---------- */
@@ -210,11 +206,12 @@ PF.shell = (active, inner) => {
   const nav = [['dashboard', 'Plans', 'grid'], ['import', 'AI import', 'upload'], ['scan', 'LiDAR scan', 'scan'], ['brand-kits', 'Brand kits', 'brush'], ['billing', 'Team and billing', 'users']];
   return `<div class="app"><aside class="side"><a href="#landing" class="plain">${PF.logo()}</a>
     <nav aria-label="App">${nav.map(n => `<a href="#${n[0]}" ${n[0] === active ? 'aria-current="page"' : ''}>${PF.icon(n[2])}<span>${n[1]}</span></a>`).join('')}</nav>
-    <div class="usage"><strong>Unlimited plans</strong><span>No credits</span>${a.tier === 'starter' ? '<span class="muted">Starter: 10 plans a month</span>' : `<span class="muted"><b class="num">${PF.aiLeft()}</b> of <span class="num">${PF.aiAllowance()}</span> AI imports left this month</span>`}
-      <label class="field"><span>Demo account</span><select data-tier id="tierSel">${['starter', 'office', 'producer'].map(t => `<option value="${t}" ${a.tier === t ? 'selected' : ''}>${TIERS.find(x => x.id === t).name}</option>`).join('')}</select></label></div>
+    <div class="usage"><strong>Unlimited plans</strong><span>No credits</span><span class="muted"><b class="num">${PF.aiLeft()}</b> of <span class="num">${PF.aiAllowance()}</span> AI imports left this month</span>
+      <label class="field"><span>Demo account</span><select data-tier id="tierSel">${['solo', 'business', 'enterprise'].map(t => `<option value="${t}" ${a.tier === t ? 'selected' : ''}>${TIERS.find(x => x.id === t).name}</option>`).join('')}</select></label></div>
     ${PF.themeButton()}</aside><main id="main" class="content">${inner}</main></div>`;
 };
-PF.aiAllowance = () => PF.state.account.tier === 'producer' ? 100 : PF.state.account.tier === 'office' ? 30 : 0;
+PF.aiAllowance = () => ({ solo: 30, business: 100, enterprise: 250 })[PF.state.account.tier] || 30;
+PF.userLimit = () => ({ solo: 1, business: 10, enterprise: Infinity })[PF.state.account.tier] || 1;
 PF.aiLeft = () => Math.max(0, PF.aiAllowance() - PF.state.account.aiUsed);
 document.addEventListener('change', e => { if (e.target.matches('[data-tier]')) { PF.state.account.tier = e.target.value; PF.save(); PF.render(); } });
 
@@ -228,7 +225,7 @@ function visiblePlans() {
   return PF.state.plans.filter(p => !!p.archived === filt.archived && p.address.toLowerCase().includes(filt.q.toLowerCase().trim()) && (!filt.status || p.status === filt.status) && (!filt.kit || p.kit === filt.kit) && (!filt.date || p.edited >= days[filt.date]));
 }
 PF.route('dashboard', root => {
-  const producer = PF.state.account.tier === 'producer';
+  const producer = PF.state.account.tier === 'enterprise';
   root.innerHTML = PF.shell('dashboard', `
     <header class="page-head"><h1>Plans</h1><div class="spacer"></div>
       <div class="splitbtn"><button type="button" class="btn primary" data-act="scratch">${PF.icon('plus')}New plan</button><button type="button" class="btn primary" id="newMore" aria-haspopup="menu" aria-expanded="false" aria-label="More ways to start a plan">${PF.icon('chevron')}</button>

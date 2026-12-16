@@ -21,7 +21,7 @@ PF.dims = (w, h, imperialFirst) => {
   const m = PF.fm(a) + ' x ' + PF.fm(b), f = PF.ftin(a) + ' x ' + PF.ftin(b);
   return imperialFirst ? [f, m] : [m, f];
 };
-PF.money = v => '£' + (Number.isInteger(v) ? v.toLocaleString('en-GB') : v.toFixed(2));
+PF.money = v => '£' + (Number.isInteger(v) ? v.toLocaleString('en-GB') : v.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 PF.date = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /* ---------- icons (24px line set) ---------- */
