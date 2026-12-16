@@ -445,3 +445,7 @@ kbd { font-family: var(--font-num); font-size: var(--fs-12); background: var(--s
   .map-btn.in-editor { bottom: 104px; left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.lock-banner { position: absolute; z-index: 5; top: var(--s-2); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: var(--s-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s-1) var(--s-2) var(--s-1) var(--s-3); box-shadow: 0 4px 16px rgba(0,0,0,.12); max-width: calc(100% - 24px); }
+.lock-banner svg { flex: none; }
+@media (max-width: 700px) { .lock-banner { flex-wrap: wrap; } }

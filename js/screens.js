@@ -5,7 +5,7 @@ const $ = PF.$, $$ = PF.$$, esc = PF.esc;
 const site = (inner) => `
   <header class="site-head"><a href="#landing" class="plain" aria-label="PlanFlow home">${PF.logo()}</a>
     <nav aria-label="Main"><a href="#pricing">Pricing</a><a href="#scan">LiDAR scan</a><a href="#system">Design system</a></nav>
-    <div class="spacer"></div>${PF.themeButton()}<a href="#dashboard" class="btn ghost">Sign in</a><button type="button" class="btn primary" data-act="go" data-arg="signup">Start free trial</button></header>
+    <div class="spacer"></div>${PF.themeButton()}<a href="#dashboard" class="btn ghost">Sign in</a><button type="button" class="btn primary" data-act="go" data-arg="signup">Draw a plan free</button></header>
   <main id="main">${inner}</main>
   <footer class="site-foot"><p>${PF.logo()}</p><p>Prototype. PlanFlow is a working name. All agencies, people, addresses and prices shown are for illustration.</p></footer>`;
 
@@ -51,6 +51,7 @@ PF.miniDemo = (host, { loop = true } = {}) => {
 };
 
 const faq = [
+  ['What do I get for free?', 'You can draw one complete plan without paying or entering a card. You can view, export and share it. Once you finish it by exporting or sharing, it is locked, and you need a subscription to edit it or to draw more plans.'],
   ['Do prices include VAT?', 'No. Prices are shown excluding VAT, which is added at the standard UK rate of 20%. Every payment produces a VAT invoice you can download.'],
   ['How accurate are the plans?', 'They are as accurate as the measurements you enter or capture. Type exact lengths from your laser measure for the best result. Plans carry a disclaimer that they are for illustrative purposes and measurements are approximate.'],
   ['Which area basis do you use?', 'Gross internal area (GIA) by default, with IPMS 3B as an option. The basis is labelled on screen and on exports. You can leave out areas under 1.5m headroom and garages or outbuildings. Check which basis your instruction requires.'],
@@ -63,8 +64,8 @@ PF.route('landing', root => {
     <section class="hero">
       <div><h1>Portal-ready floor plans in minutes. One flat price. Unlimited plans. No credits.</h1>
         <p class="lead">For UK estate and letting agents, assessors and property photographers. Draw, brand and send a plan to Rightmove, Zoopla or OnTheMarket the same day.</p>
-        <div class="row"><button type="button" class="btn primary lg" data-act="go" data-arg="signup">Start your 14-day free trial</button><button type="button" class="btn lg" data-act="go" data-arg="pricing">See pricing</button></div>
-        <p class="muted">No card needed. Unlimited plans from £49.99 a month, excluding VAT.</p></div>
+        <div class="row"><button type="button" class="btn primary lg" data-act="go" data-arg="signup">Draw your first plan free</button><button type="button" class="btn lg" data-act="go" data-arg="pricing">See pricing</button></div>
+        <p class="muted">No card needed. Your first plan is free. Subscriptions start at £49.99 a month, excluding VAT.</p></div>
       <div class="demo-card" id="heroDemo"></div>
     </section>
     <ul class="strip" aria-label="What makes PlanFlow different">${['No credits', 'No plan caps', 'No 24-hour redraw wait', 'Cancel in two clicks'].map(x => `<li>${PF.icon('check')}${x}</li>`).join('')}</ul>
@@ -73,10 +74,10 @@ PF.route('landing', root => {
       <div><h2>Your brand on every plan</h2><p>Logo, colours, wall style and disclaimer are applied on export, so nothing needs redoing in another tool.</p></div>
       <div><h2>Sketch to plan in seconds</h2><p>Photograph a hand-drawn sketch or an old plan, check the dimensions we were unsure of, and edit straight away.</p></div>
     </section>
-    <section class="band"><h2>What agents say</h2><div class="three">${[1, 2, 3].map(n => `<figure class="placeholder"><blockquote>Customer quote ${n}, to be collected from trial users</blockquote><figcaption>Name, role, agency</figcaption></figure>`).join('')}</div>
+    <section class="band"><h2>What agents say</h2><div class="three">${[1, 2, 3].map(n => `<figure class="placeholder"><blockquote>Customer quote ${n}, to be collected from early users</blockquote><figcaption>Name, role, agency</figcaption></figure>`).join('')}</div>
       <div class="logos">${['Agency logo', 'Agency logo', 'Agency logo', 'Agency logo'].map(l => `<span class="placeholder">${l}</span>`).join('')}</div></section>
     <section class="band narrow"><h2>Questions</h2>${faq.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</section>
-    <section class="band cta"><h2>Draw your first plan today</h2><button type="button" class="btn primary lg" data-act="go" data-arg="signup">Start free trial</button></section>`);
+    <section class="band cta"><h2>Draw your first plan today</h2><button type="button" class="btn primary lg" data-act="go" data-arg="signup">Draw a plan free</button></section>`);
   PF.miniDemo($('#heroDemo'));
 });
 
@@ -90,7 +91,7 @@ PF.TIERS = TIERS;
 let annual = false;
 PF.route('pricing', root => {
   root.innerHTML = site(`
-    <section class="band center"><h1>One flat price. No credits.</h1><p class="lead">All prices exclude VAT. Cancel any time, no contract.</p>
+    <section class="band center"><h1>One flat price. No credits.</h1><p class="lead">Your first plan is free to draw, with no card. Subscribe when you want to edit it again or draw more. All prices exclude VAT. Cancel any time, no contract.</p>
       <div class="seg" role="group" aria-label="Billing period"><button type="button" data-bill="m">Monthly</button><button type="button" data-bill="y">Annual, 2 months free</button></div></section>
     <section class="tiers" id="tiers"></section>
     <section class="band narrow small-print"><h2>Small print</h2><p><strong>Fair use.</strong> Unlimited plans are for the normal work of your business. They do not cover sharing one account with other companies, reselling access, or generating plans automatically. If usage looks outside this, we will talk to you before changing anything, and we will never add charges without your agreement.</p><p>Prices exclude VAT at 20%. Cancel any time, no contract. Cancelling keeps your plans available to download until the end of the period you have paid for.</p></section>`);
@@ -101,7 +102,7 @@ PF.route('pricing', root => {
       const big = sub && annual ? PF.money(Math.round(t.price * 1000) / 100) : PF.money(t.price);
       const per = t.unit || (annual ? 'a year' : 'a month');
       const note = sub ? (annual ? `Works out at ${PF.money(Math.round(t.price * 1000 / 12) / 100)} a month. ${PF.money(Math.round(t.price * 1200) / 100)} inc. VAT` : `${PF.money(Math.round(t.price * 120) / 100)} a month inc. VAT`) : `${PF.money(Math.round(t.price * 120) / 100)} inc. VAT`;
-      return `<article class="price-card ${t.popular ? 'popular' : ''}">${t.popular ? '<span class="ribbon">Most popular</span>' : ''}<h2>${t.name}</h2><p class="muted">${t.blurb}</p><p class="price"><span class="num">${big}</span> <small>${per}</small></p><p class="muted small">${note}</p><ul>${t.items.map(i => `<li>${PF.icon('check', 16)}<span>${i}</span></li>`).join('')}</ul><button type="button" class="btn ${t.popular ? 'primary' : ''}" data-act="choose" data-arg="${t.id}">${t.cta || 'Start free trial'}</button></article>`;
+      return `<article class="price-card ${t.popular ? 'popular' : ''}">${t.popular ? '<span class="ribbon">Most popular</span>' : ''}<h2>${t.name}</h2><p class="muted">${t.blurb}</p><p class="price"><span class="num">${big}</span> <small>${per}</small></p><p class="muted small">${note}</p><ul>${t.items.map(i => `<li>${PF.icon('check', 16)}<span>${i}</span></li>`).join('')}</ul><button type="button" class="btn ${t.popular ? 'primary' : ''}" data-act="choose" data-arg="${t.id}">${t.cta || 'Choose ' + t.name}</button></article>`;
     }).join('');
   };
   $('#main').addEventListener('click', e => { const b = e.target.closest('[data-bill]'); if (b) { annual = b.dataset.bill === 'y'; render(); } });
@@ -114,23 +115,23 @@ PF.actions.choose = id => {
 /* ---------- sign-up and onboarding ---------- */
 const stepper = n => `<ol class="stepper" aria-label="Step ${n} of 3">${['Sign up', 'Your brand', 'First plan'].map((s, i) => `<li ${i + 1 === n ? 'aria-current="step"' : ''} class="${i + 1 < n ? 'done' : ''}"><span>${i + 1 < n ? PF.icon('check', 14) : i + 1}</span>${s}</li>`).join('')}</ol>`;
 const onboard = (n, inner) => `<header class="site-head"><a href="#landing" class="plain">${PF.logo()}</a><div class="spacer"></div>${PF.themeButton()}</header><main id="main" class="onboard">${stepper(n)}${inner}</main>`;
-const trialDates = 'Your trial ends on 28 December 2026. We will remind you 3 days before, on 25 December.';
+const freeNote = 'Your first plan is free. When you finish it by exporting or sharing, it locks until you subscribe. Nothing is charged without your say-so.';
 
 PF.route('signup', root => {
-  root.innerHTML = onboard(1, `<div class="card auth"><h1>Start your 14-day free trial</h1><p class="muted">No card required.</p>
+  root.innerHTML = onboard(1, `<div class="card auth"><h1>Draw your first plan free</h1><p class="muted">No card required.</p>
     <button type="button" class="btn lg wide" data-act="sso" data-arg="Google">Continue with Google</button>
     <button type="button" class="btn lg wide" data-act="sso" data-arg="Microsoft">Continue with Microsoft</button>
     <div class="or">or</div>
     <form id="su" novalidate><label class="field"><span>Work email</span><input id="email" type="email" autocomplete="off" value="sarah@willenandco.example"></label><p class="err" id="emailErr" role="alert" hidden>Enter an email address such as name@agency.co.uk</p><button type="submit" class="btn primary lg wide">Continue with email</button></form>
-    <p class="notice">${PF.icon('clock', 16)}<span>${trialDates}</span></p></div>`);
+    <p class="notice">${PF.icon('lock', 16)}<span>${freeNote}</span></p></div>`);
   $('#su').addEventListener('submit', e => {
     e.preventDefault();
     const v = $('#email').value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { $('#emailErr').hidden = false; $('#email').setAttribute('aria-invalid', 'true'); $('#email').focus(); return; }
-    PF.state.account.email = v; PF.state.account.trial = true; PF.save(); PF.go('onboarding');
+    PF.startFree(v); PF.go('onboarding');
   });
 });
-PF.actions.sso = p => { PF.state.account.trial = true; PF.save(); PF.toast('Prototype: signed in with ' + p); PF.go('onboarding'); };
+PF.actions.sso = p => { PF.startFree(); PF.save(); PF.toast('Prototype: signed in with ' + p); PF.go('onboarding'); };
 
 PF.route('onboarding', root => {
   const kit = PF.state.kits[0];
@@ -168,14 +169,48 @@ PF.route('firstplan', root => {
 });
 
 /* ---------- new plans ---------- */
+/* free plan rules: an unsubscribed account may start one plan; it locks once finished (exported or shared) */
+PF.startFree = email => { const a = PF.state.account; if (email) a.email = email; a.subscribed = false; a.freeUsed = false; PF.state.plans.forEach(p => { delete p.free; delete p.finished; }); PF.save(); };
+PF.freePlan = () => PF.state.plans.find(p => p.free);
+PF.planLocked = p => !PF.state.account.subscribed && !(p && p.free && !p.finished);
+PF.canStart = () => PF.state.account.subscribed || !PF.state.account.freeUsed;
+PF.gate = () => { if (PF.canStart()) return true; PF.subscribe('You have used your free plan. Subscribe to draw more plans.'); return false; };
+PF.freeStatus = () => {
+  const a = PF.state.account, fp = PF.freePlan();
+  if (a.subscribed) return '';
+  if (!a.freeUsed) return 'Your first plan is free to draw. When you finish it by exporting or sharing, it locks until you subscribe.';
+  if (fp && !fp.finished) return 'Your free plan is open for editing. Exporting or sharing it finishes it, and after that you need a subscription to edit it.';
+  return 'Your free plan is finished and locked. Subscribe to edit it or to draw more plans.';
+};
+PF.finishGate = (ids, proceed) => {
+  const a = PF.state.account, open = a.subscribed ? [] : ids.map(id => PF.state.plans.find(p => p.id === id)).filter(p => p && p.free && !p.finished);
+  if (!open.length) { proceed(); return; }
+  const m = PF.modal({ title: 'Finish your free plan?', body: '<p>Finishing locks this plan. You can still view, export and share it, but you need a subscription to edit it again.</p><p class="muted">If you still want to change something, keep editing first.</p>', foot: '<button type="button" class="btn" id="fgKeep">Keep editing</button><button type="button" class="btn" id="fgSub">Subscribe instead</button><button type="button" class="btn primary" id="fgGo">Finish and continue</button>' });
+  $('#fgKeep', m).addEventListener('click', () => PF.closeModal());
+  $('#fgSub', m).addEventListener('click', () => { PF.closeModal(); PF.subscribe(); });
+  $('#fgGo', m).addEventListener('click', () => { open.forEach(p => { p.finished = true; }); PF.save(); PF.closeModal(); if (/^(editor|view3d)$/.test(PF.current)) PF.render(); proceed(); });
+};
+PF.subscribe = msg => {
+  const a = PF.state.account, pick = a.tier === 'ppp' || !TIERS.some(t => t.id === a.tier) ? 'solo' : a.tier;
+  const m = PF.modal({ title: 'Subscribe to PlanFlow', body: `<p>${esc(msg || 'Choose a plan. Every plan has unlimited plans and no credits.')}</p><form id="subf">${TIERS.filter(t => t.id !== 'ppp').map(t => `<label class="radio"><input type="radio" name="sp" value="${t.id}" ${t.id === pick ? 'checked' : ''}><span><strong>${t.name}</strong> ${PF.money(t.price)} a month ex VAT<br><span class="muted small">${t.id === 'solo' ? '1 user' : t.id === 'business' ? 'Up to 10 users' : 'Unlimited users, client brands, DXF and bulk export'}</span></span></label>`).join('')}</form><p class="muted small">Cancel any time in two clicks. Prototype: no payment is taken.</p>`, foot: '<button type="button" class="btn" data-close>Not now</button><button type="button" class="btn primary" id="subGo">Subscribe</button>' });
+  $('#subGo', m).addEventListener('click', () => {
+    const v = (m.querySelector('input[name=sp]:checked') || {}).value || pick;
+    a.tier = v; a.subscribed = true; a.cancelled = false; PF.save(); PF.closeModal(); PF.toast('Subscribed to ' + TIERS.find(t => t.id === v).name + '. Every plan is editable'); PF.render();
+  });
+};
+PF.actions.subscribe = () => PF.subscribe();
 PF.newPlan = extra => {
-  const p = Object.assign({ id: PF.uid('p'), address: 'New plan', status: 'Draft', kit: PF.state.kits[0].id, edited: '2026-12-14', archived: false, party: null, compass: null, floors: [PF.emptyFloor('ground', 'Ground'), PF.emptyFloor('first', 'First')] }, extra);
+  const free = !PF.state.account.subscribed;
+  if (free) PF.state.account.freeUsed = true;
+  const p = Object.assign({ free: free || undefined, id: PF.uid('p'), address: 'New plan', status: 'Draft', kit: PF.state.kits[0].id, edited: '2026-12-14', archived: false, party: null, compass: null, floors: [PF.emptyFloor('ground', 'Ground'), PF.emptyFloor('first', 'First')] }, extra);
+  if (!free) delete p.free;
   PF.state.plans.unshift(p); PF.state.current = p.id; PF.save();
   return p;
 };
-PF.actions.guided = () => { PF.newPlan(); PF.pendingDemo = true; PF.go('editor'); };
-PF.actions.scratch = () => { PF.newPlan(); PF.go('editor'); };
+PF.actions.guided = () => { if (!PF.gate()) return; PF.newPlan(); PF.pendingDemo = true; PF.go('editor'); };
+PF.actions.scratch = () => { if (!PF.gate()) return; PF.newPlan(); PF.go('editor'); };
 PF.actions.duplicatePast = () => {
+  if (!PF.gate()) return;
   const list = PF.state.plans.filter(p => !p.archived);
   const m = PF.modal({ title: 'Duplicate a past plan', body: `<form id="dup"><label class="field"><span>Plan to copy</span><select id="dupFrom">${list.map(p => `<option value="${p.id}">${esc(p.address)}</option>`).join('')}</select></label><label class="field"><span>New address</span><input id="dupAddr" value="Flat 5, 22 Station Approach, Bletchley MK2"></label><p class="muted">Useful for flats in the same block: copy one layout and change what differs.</p></form>`, foot: '<button type="submit" form="dup" class="btn primary">Duplicate and edit</button>' });
   const sel = $('#dupFrom', m), flat = list.find(p => p.id === 'p2'); if (flat) sel.value = flat.id;
@@ -183,7 +218,7 @@ PF.actions.duplicatePast = () => {
     e.preventDefault();
     const src = list.find(p => p.id === sel.value);
     const copy = Object.assign(PF.clone(src), { id: PF.uid('p'), address: $('#dupAddr', m).value.trim() || src.address + ' (copy)', status: 'Draft', edited: '2026-12-14', comments: [], share: null });
-    PF.state.plans.unshift(copy); PF.state.current = copy.id; PF.save(); PF.closeModal(); PF.go('editor');
+    delete copy.finished; if (!PF.state.account.subscribed) { copy.free = true; PF.state.account.freeUsed = true; } else delete copy.free; PF.state.plans.unshift(copy); PF.state.current = copy.id; PF.save(); PF.closeModal(); PF.go('editor');
   });
 };
 
@@ -193,14 +228,15 @@ PF.shell = (active, inner) => {
   const nav = [['dashboard', 'Plans', 'grid'], ['import', 'AI import', 'upload'], ['scan', 'LiDAR scan', 'scan'], ['brand-kits', 'Brand kits', 'brush'], ['billing', 'Team and billing', 'users']];
   return `<div class="app"><aside class="side"><a href="#landing" class="plain">${PF.logo()}</a>
     <nav aria-label="App">${nav.map(n => `<a href="#${n[0]}" ${n[0] === active ? 'aria-current="page"' : ''}>${PF.icon(n[2])}<span>${n[1]}</span></a>`).join('')}</nav>
-    <div class="usage"><strong>Unlimited plans</strong><span>No credits</span><span class="muted"><b class="num">${PF.aiLeft()}</b> of <span class="num">${PF.aiAllowance()}</span> AI imports left this month</span>
-      <label class="field"><span>Demo account</span><select data-tier id="tierSel">${['solo', 'business', 'enterprise'].map(t => `<option value="${t}" ${a.tier === t ? 'selected' : ''}>${TIERS.find(x => x.id === t).name}</option>`).join('')}</select></label></div>
+    <div class="usage">${a.subscribed ? `<strong>Unlimited plans</strong><span>No credits</span><span class="muted"><b class="num">${PF.aiLeft()}</b> of <span class="num">${PF.aiAllowance()}</span> AI imports left this month</span>` : `<strong>Free plan</strong><span class="muted">${!PF.state.account.freeUsed ? 'One plan included, no card' : PF.freePlan() && !PF.freePlan().finished ? 'Your free plan is in progress' : 'Your free plan is used'}</span><button type="button" class="btn small primary" data-act="subscribe">Subscribe</button>`}
+      <label class="field"><span>Demo status</span><select data-sub id="subSel"><option value="1" ${a.subscribed ? 'selected' : ''}>Subscribed</option><option value="0" ${a.subscribed ? '' : 'selected'}>Free account, not subscribed</option></select></label>
+      <label class="field"><span>Demo plan</span><select data-tier id="tierSel">${['solo', 'business', 'enterprise'].map(t => `<option value="${t}" ${a.tier === t ? 'selected' : ''}>${TIERS.find(x => x.id === t).name}</option>`).join('')}</select></label></div>
     ${PF.themeButton()}</aside><main id="main" class="content">${inner}</main></div>`;
 };
 PF.aiAllowance = () => ({ solo: 30, business: 100, enterprise: 250 })[PF.state.account.tier] || 30;
 PF.userLimit = () => ({ solo: 1, business: 10, enterprise: Infinity })[PF.state.account.tier] || 1;
 PF.aiLeft = () => Math.max(0, PF.aiAllowance() - PF.state.account.aiUsed);
-document.addEventListener('change', e => { if (e.target.matches('[data-tier]')) { PF.state.account.tier = e.target.value; PF.save(); PF.render(); } });
+document.addEventListener('change', e => { if (e.target.matches('[data-sub]')) { if (e.target.value === '0') PF.startFree(); else { PF.state.account.subscribed = true; PF.save(); } PF.render(); return; } if (e.target.matches('[data-tier]')) { PF.state.account.tier = e.target.value; PF.save(); PF.render(); } });
 
 /* ---------- dashboard ---------- */
 const filt = { q: '', status: '', kit: '', date: '', view: 'grid', archived: false };
@@ -221,7 +257,7 @@ PF.route('dashboard', root => {
           <button type="button" role="menuitem" data-act="go" data-arg="import">${PF.icon('upload')}<span>Import sketch or photo (AI)<small>Editable plan in seconds</small></span></button>
           <button type="button" role="menuitem" data-act="go" data-arg="scan">${PF.icon('scan')}<span>Scan with iPhone or iPad<small>LiDAR, room by room</small></span></button>
           <button type="button" role="menuitem" data-act="duplicatePast">${PF.icon('copy')}<span>Duplicate a past plan<small>Flats in the same block</small></span></button></div></div></header>
-    ${PF.state.account.trial ? '<p class="notice">' + PF.icon('clock', 16) + '<span>Free trial: 14 days left, ending 28 December. We will remind you on 25 December. <a href="#billing">Billing settings</a></span></p>' : ''}
+    ${PF.state.account.subscribed ? '' : '<p class="notice">' + PF.icon('lock', 16) + '<span>' + PF.freeStatus() + ' <button type="button" class="link" data-act="subscribe">Subscribe</button></span></p>'}
     ${producer ? `<div class="clients" role="group" aria-label="Client">${[['', 'All clients'], ...PF.state.clients.map(c => [c.kit, c.name])].map(([v, l]) => `<button type="button" data-client="${v}" aria-pressed="${filt.kit === v}">${v ? tag(v) : l}</button>`).join('')}</div>` : ''}
     <div class="toolbar">
       <label class="search">${PF.icon('search', 16)}<input id="q" type="search" placeholder="Search address or postcode" value="${esc(filt.q)}" aria-label="Search address or postcode"></label>
@@ -249,8 +285,8 @@ PF.route('dashboard', root => {
     }
     const info = p => { const a = PF.areas(p).total; return { a: PF.area(a), f: PF.sqft(a), n: p.floors.filter(f => f.walls.length).length }; };
     const chk = p => `<input type="checkbox" class="pick" data-id="${p.id}" ${picked.has(p.id) ? 'checked' : ''} aria-label="Select ${esc(p.address)}">`;
-    if (filt.view === 'grid') box.innerHTML = `<div class="plan-grid">${plans.map(p => { const i = info(p); return `<article class="plan-card ${picked.has(p.id) ? 'on' : ''}">${chk(p)}<button type="button" class="thumb" data-open="${p.id}" aria-label="Open ${esc(p.address)}">${PF.thumbSVG(p)}</button><div class="meta"><h2>${esc(p.address)}</h2><p>${pill(p.status)}<span class="muted">${i.n} floor${i.n === 1 ? '' : 's'}</span></p><p class="num">${i.a} <span class="muted">${i.f}</span></p><p>${tag(p.kit)}</p><p class="muted small">Edited ${PF.date(p.edited)}</p></div></article>`; }).join('')}</div>`;
-    else box.innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th><span class="sr">Select</span></th><th>Address</th><th>Status</th><th>Floors</th><th>Total area</th><th>Brand</th><th>Edited</th></tr></thead><tbody>${plans.map(p => { const i = info(p); return `<tr><td>${chk(p)}</td><td><button type="button" class="link" data-open="${p.id}">${esc(p.address)}</button></td><td>${pill(p.status)}</td><td class="num">${i.n}</td><td class="num">${i.a}<br><span class="muted">${i.f}</span></td><td>${tag(p.kit)}</td><td>${PF.date(p.edited)}</td></tr>`; }).join('')}</tbody></table></div>`;
+    if (filt.view === 'grid') box.innerHTML = `<div class="plan-grid">${plans.map(p => { const i = info(p); return `<article class="plan-card ${picked.has(p.id) ? 'on' : ''}">${chk(p)}<button type="button" class="thumb" data-open="${p.id}" aria-label="Open ${esc(p.address)}">${PF.thumbSVG(p)}</button><div class="meta"><h2>${esc(p.address)}</h2><p>${pill(p.status)}${PF.planLocked(p) ? '<span class="pill s-draft">Locked</span>' : ''}<span class="muted">${i.n} floor${i.n === 1 ? '' : 's'}</span></p><p class="num">${i.a} <span class="muted">${i.f}</span></p><p>${tag(p.kit)}</p><p class="muted small">Edited ${PF.date(p.edited)}</p></div></article>`; }).join('')}</div>`;
+    else box.innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th><span class="sr">Select</span></th><th>Address</th><th>Status</th><th>Floors</th><th>Total area</th><th>Brand</th><th>Edited</th></tr></thead><tbody>${plans.map(p => { const i = info(p); return `<tr><td>${chk(p)}</td><td><button type="button" class="link" data-open="${p.id}">${esc(p.address)}</button></td><td>${pill(p.status)}${PF.planLocked(p) ? '<span class="pill s-draft">Locked</span>' : ''}</td><td class="num">${i.n}</td><td class="num">${i.a}<br><span class="muted">${i.f}</span></td><td>${tag(p.kit)}</td><td>${PF.date(p.edited)}</td></tr>`; }).join('')}</tbody></table></div>`;
   };
   const main = $('#main');
   const closeMenu = () => { $('#newMenu').hidden = true; $('#newMore').setAttribute('aria-expanded', 'false'); };

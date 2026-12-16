@@ -98,7 +98,8 @@ async function filesFor(plan) {
   return out;
 }
 
-PF.openExport = ids => {
+PF.openExport = ids => PF.finishGate(ids, () => PF.openExportNow(ids));
+PF.openExportNow = ids => {
   const plans = ids.map(planById).filter(Boolean), bulk = plans.length > 1, producer = PF.state.account.tier === 'enterprise';
   ex.kit = bulk ? '' : plans[0].kit;
   if (!producer && ex.format === 'DXF') ex.format = 'PNG';
@@ -155,7 +156,8 @@ PF.openExport = ids => {
 /* =========================================================
    Share and approval
    ========================================================= */
-PF.openShare = id => {
+PF.openShare = id => PF.finishGate([id], () => PF.openShareNow(id));
+PF.openShareNow = id => {
   const p = planById(id);
   p.share = p.share || { code: Math.random().toString(36).slice(2, 8), password: '', expiry: '30' };
   PF.save();
@@ -341,7 +343,7 @@ PF.route('import', root => {
       const left = items.filter(i => !i.ok).length;
       const done = () => {
         PF.state.account.aiUsed++;
-        PF.newPlan(Object.assign({ address: 'Imported sketch, 14 Willen Road, Milton Keynes MK15' }, gen));
+        if (!PF.gate()) return; PF.newPlan(Object.assign({ address: 'Imported sketch, 14 Willen Road, Milton Keynes MK15' }, gen));
         PF.go('editor');
       };
       if (!left) { done(); return; }
@@ -385,7 +387,7 @@ PF.route('scan', root => {
     if (a === 'stop') { clearInterval(timer); phase = done ? 'captured' : 'ready'; pct = 0; }
     if (a === 'merge') phase = 'merged';
     if (a === 'reset') { done = 0; pct = 0; phase = 'ready'; }
-    if (a === 'open') { const f = merged(); PF.newPlan({ address: 'LiDAR scan, 14 Willen Road, Milton Keynes MK15', party: -0.15, floors: [f, PF.emptyFloor('first', 'First')] }); PF.go('editor'); return; }
+    if (a === 'open') { const f = merged(); if (!PF.gate()) return; PF.newPlan({ address: 'LiDAR scan, 14 Willen Road, Milton Keynes MK15', party: -0.15, floors: [f, PF.emptyFloor('first', 'First')] }); PF.go('editor'); return; }
     paint();
   });
   paint();
@@ -454,15 +456,16 @@ PF.route('billing', root => {
   const body = $('#tabBody');
   const paint = () => {
     $$('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
-    if (tab === 'billing') body.innerHTML = `
-      <section class="card plan-now"><div><h2>${tier.name}${a.cancelled ? ' <span class="pill s-draft">Cancelled</span>' : a.trial ? ' <span class="pill s-final">Free trial</span>' : ''}</h2>
+    if (tab === 'billing' && !a.subscribed) body.innerHTML = `<section class="card plan-now"><div><h2>Free plan <span class="pill s-draft">Not subscribed</span></h2><p class="muted">${PF.freeStatus()}</p><p class="muted">Nothing is charged until you subscribe.</p></div><div class="stack"><a class="btn" href="#pricing">Compare plans</a><button type="button" class="btn primary" data-b="subscribe">Subscribe</button></div></section><section class="card"><h2>VAT invoices</h2><p class="muted">No invoices yet. You get a VAT invoice after each payment.</p></section>`;
+    else if (tab === 'billing') body.innerHTML = `
+      <section class="card plan-now"><div><h2>${tier.name}${a.cancelled ? ' <span class="pill s-draft">Cancelled</span>' : ''}</h2>
         <p class="num big">${PF.money(net)}<small> a month + VAT (${PF.money(Math.round(gross * 100) / 100)} total)</small></p>
-        <p class="muted">${a.cancelled ? 'You will not be charged again. Your plans stay available until 28 December 2026.' : a.trial ? 'Trial ends 28 December 2026. Nothing is charged unless you add a payment method.' : 'Next payment 1 January 2027.'}</p></div>
+        <p class="muted">${a.cancelled ? 'You will not be charged again. Your plans stay available until 28 December 2026.' : 'Next payment 1 January 2027.'}</p></div>
         <div class="stack"><a class="btn" href="#pricing">Change plan</a>${a.cancelled ? '<button type="button" class="btn primary" data-b="resume">Resume subscription</button>' : '<button type="button" class="btn danger" data-b="cancel">Cancel subscription</button>'}</div></section>
-      <section class="card"><h2>VAT invoices</h2><p class="muted">Sample history, as it would appear after the trial.</p><div class="table-wrap"><table class="data"><thead><tr><th>Invoice</th><th>Date</th><th>Net</th><th>VAT 20%</th><th>Total</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${INVOICES.map((i, n) => `<tr><td class="num">${i[0]}</td><td>${PF.date(i[1])}</td><td class="num">£${net.toFixed(2)}</td><td class="num">£${(net * 0.2).toFixed(2)}</td><td class="num">£${gross.toFixed(2)}</td><td><button type="button" class="link" data-b="invoice" data-n="${n}">View</button></td></tr>`).join('')}</tbody></table></div></section>`;
+      <section class="card"><h2>VAT invoices</h2><p class="muted">Sample history for this demo account.</p><div class="table-wrap"><table class="data"><thead><tr><th>Invoice</th><th>Date</th><th>Net</th><th>VAT 20%</th><th>Total</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${INVOICES.map((i, n) => `<tr><td class="num">${i[0]}</td><td>${PF.date(i[1])}</td><td class="num">£${net.toFixed(2)}</td><td class="num">£${(net * 0.2).toFixed(2)}</td><td class="num">£${gross.toFixed(2)}</td><td><button type="button" class="link" data-b="invoice" data-n="${n}">View</button></td></tr>`).join('')}</tbody></table></div></section>`;
     if (tab === 'users') body.innerHTML = `<section class="card"><div class="page-head"><h2>Users</h2><div class="spacer"></div><button type="button" class="btn primary" data-b="invite">Invite someone</button></div><div class="table-wrap"><table class="data"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${PF.state.users.map((u, i) => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td><select data-role="${i}" aria-label="Role for ${esc(u.name)}">${['Admin', 'Editor', 'Viewer'].map(r => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td><td><button type="button" class="link" data-b="remove" data-n="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div><p class="muted">${PF.state.users.length} of ${PF.userLimit() === Infinity ? 'unlimited' : PF.userLimit()} users on ${tier.name}.${PF.state.users.length > PF.userLimit() ? ' You have more users than this plan includes, so you would need Business to keep them all.' : ''}</p><p class="muted">Admins manage billing, users and brand kits. Editors draw, export and share. Viewers can only look.</p></section>`;
     if (tab === 'offices') body.innerHTML = `<section class="card"><h2>Offices</h2><div class="table-wrap"><table class="data"><thead><tr><th>Office</th><th>Address</th><th>Users</th></tr></thead><tbody><tr><td>Milton Keynes</td><td>14 Silbury Boulevard, MK9</td><td class="num">${PF.state.users.length}</td></tr></tbody></table></div><p class="muted">Every plan covers one office in this prototype. Enterprise adds single sign-on and more branches.</p></section>`;
-    if (tab === 'reminders') body.innerHTML = `<section class="card"><h2>Reminders</h2>${[['trial3', 'Remind me 3 days before the trial ends'], ['trial1', 'Remind me the day before the trial ends'], ['renew', 'Email me before an annual renewal']].map(r => `<label class="switch"><input type="checkbox" data-rem="${r[0]}" ${a.reminders[r[0]] ? 'checked' : ''}><span></span>${r[1]}</label>`).join('')}<p class="muted">Sent to ${esc(a.email)}.</p></section>`;
+    if (tab === 'reminders') body.innerHTML = `<section class="card"><h2>Reminders</h2>${[['renew', 'Email me 3 days before each renewal'], ['invoice', 'Email me each VAT invoice']].map(r => `<label class="switch"><input type="checkbox" data-rem="${r[0]}" ${a.reminders[r[0]] ? 'checked' : ''}><span></span>${r[1]}</label>`).join('')}<p class="muted">Sent to ${esc(a.email)}.</p></section>`;
   };
   const invoice = n => {
     const [no, date] = INVOICES[n];
@@ -488,6 +491,7 @@ PF.route('billing', root => {
       PF.state.users.splice(i, 1); PF.save(); paint();
       PF.toast(u.name + ' removed', { label: 'Undo', run: () => { PF.state.users.splice(i, 0, u); PF.save(); paint(); } });
     }
+    if (act === 'subscribe') { PF.subscribe(); return; }
     if (act === 'invite') {
       if (PF.state.users.length >= PF.userLimit()) { PF.modal({ title: 'Your plan is full', body: `<p>${tier.name} includes ${PF.userLimit()} user${PF.userLimit() === 1 ? '' : 's'}. ${a.tier === 'solo' ? 'Business covers up to 10 users for £79.99 a month.' : 'Enterprise has unlimited users for £149.99 a month.'}</p>`, foot: '<button type="button" class="btn" data-close>Not now</button><a class="btn primary" href="#pricing">Change plan</a>' }); return; }
       const m = PF.modal({ title: 'Invite someone', body: '<form id="inv"><label class="field"><span>Name</span><input id="iName" value="Priya Shah" required></label><label class="field"><span>Email</span><input id="iMail" type="email" value="priya@willenandco.example" required></label><label class="field"><span>Role</span><select id="iRole"><option>Editor</option><option>Admin</option><option>Viewer</option></select></label><p class="muted small">Prototype: no email is sent.</p></form>', foot: '<button type="submit" form="inv" class="btn primary">Send invite</button>' });

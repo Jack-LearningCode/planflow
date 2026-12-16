@@ -85,6 +85,13 @@ function editor(root, mode) {
     <footer class="ed-status" id="status"></footer>
   </div>`;
   const svg = PF.$('#cv'), stage = PF.$('#stage');
+  ed.locked = PF.planLocked(plan);
+  if (ed.locked) {
+    ['rail', 'insp'].forEach(id => { const n = PF.$('#' + id); if (n) n.setAttribute('inert', ''); });
+    PF.$('#planName').readOnly = true;
+    PF.$$('[data-ed=undo],[data-ed=redo]').forEach(b => { b.disabled = true; });
+    stage.insertAdjacentHTML('afterbegin', `<div class="lock-banner" role="status">${PF.icon('lock', 16)}<span>This plan is locked. You can view, export and share it. Subscribe to edit it.</span><button type="button" class="btn small primary" data-act="subscribe">Subscribe</button></div>`);
+  }
 
   /* ----- coordinates and view ----- */
   const world = e => { const b = svg.getBoundingClientRect(); return { x: (e.clientX - b.left - ed.view.x) / ed.view.z, y: (e.clientY - b.top - ed.view.y) / ed.view.z }; };
@@ -109,9 +116,9 @@ function editor(root, mode) {
     PF.save(); ed.savedAt = Date.now();
     refresh();
   }
-  function mutate(fn) { push(); fn(); commit(); }
-  function undo() { if (!ed.undo.length) return; ed.redo.push(snapshot()); restore(ed.undo.pop()); ed.sel = null; ed.draft = null; ed.lastRect = null; commit(); }
-  function redo() { if (!ed.redo.length) return; ed.undo.push(snapshot()); restore(ed.redo.pop()); ed.sel = null; commit(); }
+  function mutate(fn) { if (ed.locked) return; push(); fn(); commit(); }
+  function undo() { if (ed.locked || !ed.undo.length) return; ed.redo.push(snapshot()); restore(ed.undo.pop()); ed.sel = null; ed.draft = null; ed.lastRect = null; commit(); }
+  function redo() { if (ed.locked || !ed.redo.length) return; ed.undo.push(snapshot()); restore(ed.redo.pop()); ed.sel = null; commit(); }
 
   /* ----- snapping ----- */
   function snapPoint(p, from, shift, skip) {
@@ -440,7 +447,7 @@ function editor(root, mode) {
         p.querySelector('.library').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; ed.fx = b.dataset.fx; PF.$$('[data-fx]', p).forEach(x => x.setAttribute('aria-pressed', x === b)); if (e.detail === 0) { addFixture(ed.fx, world({ clientX: svg.getBoundingClientRect().left + stage.clientWidth / 2, clientY: svg.getBoundingClientRect().top + stage.clientHeight / 2 })); } });
         p.querySelector('.library').addEventListener('dragstart', e => { const b = e.target.closest('[data-fx]'); if (b) e.dataTransfer.setData('text/plain', b.dataset.fx); });
       }
-    } else if (ed.mode === '2d' && ed.tool === 'select' && !floor().walls.length && !ed.demo) {
+    } else if (ed.mode === '2d' && ed.tool === 'select' && !floor().walls.length && !ed.demo && !ed.locked) {
       p.innerHTML = `<div class="startcard"><h2>${floor().name} floor is empty</h2><p>Press R and drag your first room, or W to draw walls one at a time.</p><div class="row"><button type="button" class="btn primary" data-ed="tool" data-arg="room">Draw a room</button>${plan.floors.every(f => !f.walls.length) ? '<button type="button" class="btn" data-ed="demo">Watch a 3-bed semi being drawn</button>' : ed.fi > 0 ? '<button type="button" class="btn" data-ed="copybelow">Copy outer walls from below</button>' : ''}</div></div>`;
     } else if (!ed.demo) p.innerHTML = '';
   }
@@ -592,7 +599,7 @@ function editor(root, mode) {
   let drag = null;
   svg.addEventListener('pointerdown', e => {
     closeMenu();
-    if (ed.demo || (e.button !== 0 && e.button !== 1)) return;
+    if (ed.demo || ed.locked || (e.button !== 0 && e.button !== 1)) return;
     svg.focus({ preventScroll: true });
     try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events have no pointer */ }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -729,6 +736,7 @@ function editor(root, mode) {
   PF.on(document, 'keydown', e => {
     if (PF.modalOpen() || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.key, low = k.toLowerCase();
+    if (ed.locked) { if (k === '?') commands.keys(); return; }
     if (e.ctrlKey || e.metaKey) {
       if (low === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
       if (low === 'y') { e.preventDefault(); redo(); }
