@@ -87,16 +87,12 @@ const TIERS = [
   { id: 'enterprise', name: 'Enterprise', price: 149.99, blurb: 'For groups, assessors and photographers.', items: ['Unlimited plans', 'Unlimited users', '250 AI imports a month', 'Unlimited client brands (white-label)', 'Client portal', 'DXF and bulk export', 'Single sign-on (SSO)'] }
 ];
 PF.TIERS = TIERS;
-let annual = false, volume = 20, rival = 10;
+let annual = false;
 PF.route('pricing', root => {
   root.innerHTML = site(`
     <section class="band center"><h1>One flat price. No credits.</h1><p class="lead">All prices exclude VAT. Cancel any time, no contract.</p>
       <div class="seg" role="group" aria-label="Billing period"><button type="button" data-bill="m">Monthly</button><button type="button" data-bill="y">Annual, 2 months free</button></div></section>
     <section class="tiers" id="tiers"></section>
-    <section class="band calc"><h2>How many plans do you draw a month?</h2>
-      <label class="field"><span class="sr">Plans per month</span><input type="range" id="vol" min="1" max="160" value="${volume}"></label>
-      <div class="calc-out" id="calcOut" aria-live="polite"></div>
-      <label class="field inline"><span>What a per-plan service charges you now (£, our starting assumption)</span><input id="rival" class="num" type="number" min="1" max="60" value="${rival}"></label></section>
     <section class="band narrow small-print"><h2>Small print</h2><p><strong>Fair use.</strong> Unlimited plans are for the normal work of your business. They do not cover sharing one account with other companies, reselling access, or generating plans automatically. If usage looks outside this, we will talk to you before changing anything, and we will never add charges without your agreement.</p><p>Prices exclude VAT at 20%. Cancel any time, no contract. Cancelling keeps your plans available to download until the end of the period you have paid for.</p></section>`);
   const render = () => {
     $$('[data-bill]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.bill === 'y') === annual));
@@ -107,17 +103,8 @@ PF.route('pricing', root => {
       const note = sub ? (annual ? `Works out at ${PF.money(Math.round(t.price * 1000 / 12) / 100)} a month. ${PF.money(Math.round(t.price * 1200) / 100)} inc. VAT` : `${PF.money(Math.round(t.price * 120) / 100)} a month inc. VAT`) : `${PF.money(Math.round(t.price * 120) / 100)} inc. VAT`;
       return `<article class="price-card ${t.popular ? 'popular' : ''}">${t.popular ? '<span class="ribbon">Most popular</span>' : ''}<h2>${t.name}</h2><p class="muted">${t.blurb}</p><p class="price"><span class="num">${big}</span> <small>${per}</small></p><p class="muted small">${note}</p><ul>${t.items.map(i => `<li>${PF.icon('check', 16)}<span>${i}</span></li>`).join('')}</ul><button type="button" class="btn ${t.popular ? 'primary' : ''}" data-act="choose" data-arg="${t.id}">${t.cta || 'Start free trial'}</button></article>`;
     }).join('');
-    const opts = [['Pay per plan', Math.round(volume * 1199) / 100], ['Solo', 49.99]];
-    const best = opts.slice().sort((a, b) => a[1] - b[1])[0];
-    const other = volume * rival;
-    $('#calcOut').innerHTML = `<div><span class="muted">Plans a month</span><strong class="num">${volume}</strong></div>
-      <div class="accent"><span class="muted">Cheapest with us: ${best[0]}</span><strong class="num">${PF.money(Math.round(best[1] / volume * 100) / 100)} a plan</strong><span class="num">${PF.money(best[1])} a month</span></div>
-      <div><span class="muted">Per-plan service at ${PF.money(rival)}</span><strong class="num">${PF.money(rival)} a plan</strong><span class="num">${PF.money(other)} a month</span></div>
-      <p>${other > best[1] ? `You would keep about <strong>${PF.money(other - best[1])}</strong> a month.` : 'At this volume a per-plan service costs about the same or less.'} Solo is for one user. Business at £79.99 covers up to 10, and Enterprise at £149.99 adds white-label client brands and bulk export.</p>`;
   };
   $('#main').addEventListener('click', e => { const b = e.target.closest('[data-bill]'); if (b) { annual = b.dataset.bill === 'y'; render(); } });
-  $('#vol').addEventListener('input', e => { volume = +e.target.value; render(); });
-  $('#rival').addEventListener('input', e => { rival = PF.clamp(+e.target.value || 1, 1, 60); render(); });
   render();
 });
 PF.actions.choose = id => {
