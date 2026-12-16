@@ -10,7 +10,7 @@ const site = (inner) => `
   <footer class="site-foot"><p>${PF.logo()}</p><p>Prototype. PlanFlow is a working name. All agencies, people, addresses and prices shown are for illustration.</p></footer>`;
 
 /* looping or one-off drawing animation of the sample semi, used on the landing page and in onboarding */
-PF.miniDemo = (host, { loop = true } = {}) => {
+PF.miniDemo = (host, { loop = true, onDone } = {}) => {
   const target = PF.semiPlan();
   target.floors.forEach(f => { f.walls = f.walls.filter(w => !w.id.startsWith('x')); f.fixtures = f.fixtures.filter(x => x.type !== 'car'); f.labels = f.labels.filter(l => l.name !== 'Garage'); f.openings = f.openings.filter(o => f.walls.some(w => w.id === o.wall)); });
   const steps = PF.buildSteps(target), total = steps.reduce((s, x) => s + x.ms, 0);
@@ -28,7 +28,7 @@ PF.miniDemo = (host, { loop = true } = {}) => {
     svg.innerHTML = s;
   };
   const reset = () => { floors = target.floors.map(f => PF.emptyFloor(f.id, f.name)); i = 0; t = 0; done = 0; last = performance.now(); };
-  const finish = () => { floors = target.floors; render(); time.textContent = '2m 41s'; cap.textContent = 'Drawn in 2m 41s'; host.classList.add('done'); };
+  const finish = () => { floors = target.floors; render(); time.textContent = '2m 41s'; cap.textContent = 'Drawn in 2m 41s'; host.classList.add('done'); if (onDone) onDone(); };
   const frame = now => {
     if (!svg.isConnected) return;
     t += Math.min(80, now - last); last = now;
@@ -50,6 +50,54 @@ PF.miniDemo = (host, { loop = true } = {}) => {
   if (PF.reducedMotion()) { reset(); finish(); } else start();
 };
 
+/* sketch to plan: a looping animation of the AI import, used on the landing page. Sample data only. */
+PF.aiDemo = host => {
+  const uid = 'ai' + Math.random().toString(36).slice(2, 6), VB = '-0.7 -0.7 7.6 9.6';
+  const f = PF.semiPlan().floors[0];
+  f.walls = f.walls.filter(w => !w.id.startsWith('x')); f.fixtures = []; f.labels = f.labels.filter(l => l.name !== 'Garage'); f.openings = f.openings.filter(o => f.walls.some(w => w.id === o.wall));
+  const hand = "font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;fill:#2B3A67";
+  const notes = [['Kitchen / diner', 2.2, 1.9, 0.3], ['Reception', 1.8, 5.5, 0.3], ['Hall', 5.3, 6.1, 0.24], ['WC', 5.4, 4.1, 0.24], ['5.9m', 3, -0.35, 0.26], ['8.1m', -0.45, 4.3, 0.26, 'rotate'], ['3.2', 6.3, 1.7, 0.24], ['4.8 x 3.6', 1.7, 6.2, 0.24]];
+  const pills = [{ x: 3.0, y: 2.7, a: '5.90 × 3.20m', at: 7.4 }, { x: 1.8, y: 6.5, a: '4.80 × 3.60m', at: 8.2 }];
+  host.innerHTML = '<div class="demo-top"><span class="timer-badge num">' + PF.icon('clock', 14) + '<span class="t">0s</span></span><span class="demo-cap">Photo of a hand-drawn sketch</span><button type="button" class="btn ghost small replay">' + PF.icon('rotate', 14) + 'Replay</button></div>'
+    + '<div class="ai-stage"><figure class="ai-paper"><svg class="ai-sketch" viewBox="' + VB + '" role="img" aria-label="A hand-drawn sketch of a ground floor with handwritten measurements"><defs><filter id="wob-' + uid + '" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="0.09"/></filter></defs><g filter="url(#wob-' + uid + ')" fill="none" stroke="#2B3A67" stroke-linecap="round">'
+    + f.walls.map((w, i) => '<line class="sk" data-i="' + i + '" pathLength="1" x1="' + w.x1 + '" y1="' + w.y1 + '" x2="' + w.x2 + '" y2="' + w.y2 + '" stroke-width="' + (w.t > 0.2 ? 0.07 : 0.04) + '"/>').join('') + '</g>'
+    + '<g class="sk-txt" filter="url(#wob-' + uid + ')">' + notes.map(n => '<text x="' + n[1] + '" y="' + n[2] + '" font-size="' + n[3] + '" text-anchor="middle" style="' + hand + '"' + (n[4] ? ' transform="rotate(-90 ' + n[1] + ' ' + n[2] + ')"' : '') + '>' + n[0] + '</text>').join('') + '</g></svg><i class="ai-scan"></i><figcaption>Hand-drawn sketch</figcaption></figure>'
+    + '<div class="ai-arrow" aria-hidden="true">→</div>'
+    + '<figure class="ai-result"><svg class="ai-plan" viewBox="' + VB + '" role="img" aria-label="The same ground floor as a clean editable floor plan, with two measurements marked in amber for checking"><defs><clipPath id="clip-' + uid + '"><rect class="clip" x="-0.7" y="-0.7" width="0" height="9.6"/></clipPath></defs><g clip-path="url(#clip-' + uid + ')">' + PF.floorSVG(f, { px: 0.018, style: PF.EDITOR_STYLE }) + '</g>'
+    + pills.map((p, i) => '<g class="pill" data-i="' + i + '" opacity="0" transform="translate(' + p.x + ' ' + p.y + ')"><rect x="-0.85" y="-0.19" width="1.7" height="0.38" rx="0.19" fill="var(--highlight-soft)" stroke="var(--highlight)" stroke-width="0.03"/><text y="0.09" text-anchor="middle" font-size="0.24" font-weight="600" fill="var(--highlight-ink)" style="font-family:\'JetBrains Mono\',monospace">' + p.a + '</text></g>').join('')
+    + '</svg><figcaption>Editable floor plan</figcaption></figure></div>';
+  const $q = s => host.querySelector(s), $$q = s => [...host.querySelectorAll(s)];
+  const cap = $q('.demo-cap'), time = $q('.t'), scan = $q('.ai-scan'), clip = $q('.clip'), lines = $$q('.sk'), txt = $q('.sk-txt'), pill = $$q('.pill');
+  const END = 9.6, c01 = v => Math.max(0, Math.min(1, v));
+  const caps = [[0, 'Photo of a hand-drawn sketch'], [2.4, 'Reading walls, doors and measurements'], [5.3, 'Plan built. Two measurements need a check'], [7.4, 'You confirm them. Everything stays editable'], [9.2, 'Photo to editable plan in 14 seconds']];
+  let t0 = 0, raf = null, vis = false, timer = null;
+  const draw = t => {
+    lines.forEach((l, i) => { l.style.strokeDasharray = 1; l.style.strokeDashoffset = 1 - c01((t - i * 0.12) / 0.5); });
+    txt.style.opacity = c01((t - 1.3) / 0.6);
+    const p = c01((t - 2.4) / 2.6);
+    scan.style.opacity = p > 0 && p < 1 ? 1 : 0; scan.style.left = (p * 100) + '%';
+    clip.setAttribute('width', (p * 7.6).toFixed(3));
+    pill.forEach((g, i) => { const on = c01((t - 5.3 - i * 0.2) / 0.4), ok = t >= pills[i].at, r = g.querySelector('rect'), tx = g.querySelector('text'); g.setAttribute('opacity', on); r.setAttribute('fill', ok ? 'var(--accent)' : 'var(--highlight-soft)'); r.setAttribute('stroke', ok ? 'var(--accent)' : 'var(--highlight)'); tx.setAttribute('fill', ok ? 'var(--on-accent)' : 'var(--highlight-ink)'); tx.textContent = (ok ? '✓ ' : '') + pills[i].a; });
+    cap.textContent = caps.filter(c => t >= c[0]).pop()[1];
+    time.textContent = Math.round(Math.min(t, 9.2) / 9.2 * 14) + 's';
+    host.classList.toggle('done', t >= 9.2);
+  };
+  const frame = now => {
+    const t = (now - t0) / 1000;
+    draw(Math.min(t, END));
+    if (t >= END) { raf = null; if (vis) timer = setTimeout(start, 6000); return; }
+    raf = requestAnimationFrame(frame);
+  };
+  function start() { clearTimeout(timer); if (raf) cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(frame); }
+  const stop = () => { clearTimeout(timer); if (raf) cancelAnimationFrame(raf); raf = null; };
+  $q('.replay').addEventListener('click', start);
+  if (PF.reducedMotion()) { draw(END); return; }
+  draw(0);
+  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) start(); else stop(); }, { threshold: 0.35 });
+  io.observe(host);
+  PF.cleanup.push(() => { stop(); io.disconnect(); });
+};
+
 const faq = [
   ['What do I get for free?', 'You can draw one complete plan without paying or entering a card. You can view, export and share it. Once you finish it by exporting or sharing, it is locked, and you need a subscription to edit it or to draw more plans.'],
   ['Do prices include VAT?', 'No. Prices are shown excluding VAT, which is added at the standard UK rate of 20%. Every payment produces a VAT invoice you can download.'],
@@ -66,7 +114,15 @@ PF.route('landing', root => {
         <p class="lead">For UK estate and letting agents, assessors and property photographers. Draw, brand and send a plan to Rightmove, Zoopla or OnTheMarket the same day.</p>
         <div class="row"><button type="button" class="btn primary lg" data-act="go" data-arg="signup">Draw your first plan free</button><button type="button" class="btn lg" data-act="go" data-arg="pricing">See pricing</button></div>
         <p class="muted">No card needed. Your first plan is free. Subscriptions start at £49.99 a month, excluding VAT.</p></div>
-      <div class="demo-card" id="heroDemo"></div>
+      <div class="hero-demo"><div class="demo-card" id="heroDemo"></div><button type="button" class="next-hint" id="nextAI" data-act="scrollTo" data-arg="aiHero" hidden>Next: sketch to plan with AI<span aria-hidden="true"> ↓</span></button></div>
+    </section>
+    <section class="ai-hero" id="aiHero" aria-labelledby="aiTitle">
+      <div class="demo-card" id="aiDemo"></div>
+      <div class="ai-copy"><span class="eyebrow">AI import</span><h2 id="aiTitle">From a hand-drawn sketch to a floor plan in seconds</h2>
+        <p class="lead">Photograph a sketch, an old plan or a brochure floor plan. PlanFlow reads the walls, doors and measurements and builds a plan you can edit straight away.</p>
+        <ul class="ticks">${['Ready in about 15 seconds, not an evening of redrawing', 'Anything we are unsure of is marked in amber, so you check it before it goes out', 'Every wall, door and room stays editable, with areas and branding applied'].map(x => `<li>${PF.icon('check', 18)}<span>${x}</span></li>`).join('')}</ul>
+        <div class="row"><button type="button" class="btn primary lg" data-act="go" data-arg="signup">Try AI import free</button><button type="button" class="btn lg" data-act="go" data-arg="pricing">See pricing</button></div>
+        <p class="muted small">Your first plan is free, and it can start from a sketch. Prototype: the animation uses sample data.</p></div>
     </section>
     <ul class="strip" aria-label="What makes PlanFlow different">${['No credits', 'No plan caps', 'No 24-hour redraw wait', 'Cancel in two clicks'].map(x => `<li>${PF.icon('check')}${x}</li>`).join('')}</ul>
     <section class="band three">
@@ -78,8 +134,10 @@ PF.route('landing', root => {
       <div class="logos">${['Agency logo', 'Agency logo', 'Agency logo', 'Agency logo'].map(l => `<span class="placeholder">${l}</span>`).join('')}</div></section>
     <section class="band narrow"><h2>Questions</h2>${faq.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</section>
     <section class="band cta"><h2>Draw your first plan today</h2><button type="button" class="btn primary lg" data-act="go" data-arg="signup">Draw a plan free</button></section>`);
-  PF.miniDemo($('#heroDemo'));
+  PF.miniDemo($('#heroDemo'), { onDone: () => { const n = $('#nextAI'); if (n) n.hidden = false; } });
+  PF.aiDemo($('#aiDemo'));
 });
+PF.actions.scrollTo = id => { const n = document.getElementById(id); if (n) n.scrollIntoView({ behavior: PF.reducedMotion() ? 'auto' : 'smooth', block: 'start' }); };
 
 const TIERS = [
   { id: 'ppp', name: 'Pay per plan', price: 11.99, unit: 'per plan', blurb: 'No subscription.', items: ['One branded export per plan, re-export as often as you like', '1 brand', 'PNG, PDF and SVG'], cta: 'Buy a plan' },
